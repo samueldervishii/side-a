@@ -1,6 +1,8 @@
-# Pushing a tag such as v1.2.0 builds the .deb and puts it on the Releases page, with that version's part of CHANGELOG.md.
+# Actions > Release > Run workflow: builds the .deb for the version in package.json, tags it, and puts it on the
+# Releases page with that version's part of CHANGELOG.md. Pushing a tag such as v1.2.0 does the same.
 name: Release
 on:
+  workflow_dispatch:
   push:
     tags: ["v*"]
 permissions:
@@ -13,8 +15,13 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - name: Check that the tag and package.json agree
-        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - name: Read the version
+        run: |
+          v="$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$v" ]; then echo "The tag and package.json do not agree"; exit 1; fi
+          awk -v v="$v" '/^## /{on=($2==v);next} on' CHANGELOG.md > notes.md
+          test -s notes.md || { echo "CHANGELOG.md says nothing about $v"; exit 1; }
+          echo "V=$v" >> "$GITHUB_ENV"
       - name: Build
         run: desktop/build.sh
       - name: Check that it installs
@@ -23,8 +30,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          v="${GITHUB_REF_NAME#v}"
-          awk -v v="$v" '/^## /{on=($2==v);next} on' CHANGELOG.md > notes.md
-          test -s notes.md
-          cd desktop && sha256sum side-a_*_amd64.deb > SHA256SUMS && cd ..
-          gh release create "$GITHUB_REF_NAME" desktop/side-a_*_amd64.deb desktop/SHA256SUMS --title "Side A $v" --notes-file notes.md
+          (cd desktop && sha256sum side-a_*_amd64.deb > SHA256SUMS)
+          gh release create "v$V" desktop/side-a_*_amd64.deb desktop/SHA256SUMS --target "$GITHUB_SHA" --title "Side A $V" --notes-file notes.md

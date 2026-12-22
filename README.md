@@ -43,4 +43,4 @@ If a win is changed in two places, the latest change is kept. With sync on, dele
 
 Run the site here with `npm run build && MONGODB_URI=... SIDE_A_KEY=... node test/server.mjs`. Changes are in [CHANGELOG.md](CHANGELOG.md).
 
-To release: raise the version in `package.json`, add it to the changelog, commit, then push a tag such as `v1.2.0`. GitHub builds the `.deb` and publishes it.
+To release: raise the version in `package.json`, add it to the changelog, push, then open Actions, Release, **Run workflow**. GitHub builds the `.deb`, tags the version and publishes it.
