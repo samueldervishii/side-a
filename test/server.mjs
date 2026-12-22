@@ -11,5 +11,5 @@ http.createServer(async (q, s) => {
       s.writeHead(r.status, Object.fromEntries(r.headers)); return s.end(Buffer.from(await r.arrayBuffer()));
     }
     const f = path.normalize(u.pathname === "/" ? "/index.html" : u.pathname), b = await readFile("dist" + f); s.writeHead(200, { "content-type": T[path.extname(f)] || "text/plain" }); s.end(b);
-  } catch (e) { s.writeHead(e.code === "ENOENT" ? 404 : 500); s.end(String(e)); }
+  } catch (e) { const gone = e.code === "ENOENT"; if (!gone) console.error(e); s.writeHead(gone ? 404 : 500); s.end(gone ? "not found" : "something went wrong, see the terminal"); }
 }).listen(port, "127.0.0.1");
