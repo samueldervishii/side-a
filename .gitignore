@@ -1,0 +1,8 @@
+node_modules
+dist
+desktop/app
+desktop/pkg
+desktop/runtime
+*.deb
+.env*
+.vercel
