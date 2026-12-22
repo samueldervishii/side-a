@@ -66,7 +66,7 @@
 </footer>
 <div id="toast" hidden><span id="toastT"></span><button id="undo">Undo</button></div>
 <dialog id="syncD">
-  <div id="syncOn"><h2>Sync is on</h2><p>This device is connected and syncs by itself. Nothing to do here.</p><p id="syncLast" role="status"></p>
+  <div id="syncOn"><h2 tabindex="-1" autofocus>Sync is on</h2><p>This device is connected and syncs by itself. Nothing to do here.</p><p id="syncLast" role="status"></p>
     <div><button class="main" id="syncNow">Sync now</button><button id="syncDone">Close</button></div>
     <div><button class="quiet" id="syncChange">Change key</button><button class="quiet" id="syncOff">Turn off sync</button></div></div>
   <form id="syncForm" hidden><h2>Connect sync</h2><p>Keeps your phone and computer the same. You enter this once on each device.</p>
@@ -74,10 +74,10 @@
     <label>Sync key<input id="syncKey" type="password" autocomplete="off" required></label>
     <p id="syncState" role="status"></p><div><button class="main">Connect</button><button type="button" id="syncX">Close</button></div></form>
 </dialog>
-<dialog id="aboutD"><div><h2>Side A <span id="aboutV"></span></h2><p>A record of the good moments. Every win cuts one groove, every month is a new record.</p>
+<dialog id="aboutD"><div><h2 tabindex="-1" autofocus>Side A <span id="aboutV"></span></h2><p>A record of the good moments. Every win cuts one groove, every month is a new record.</p>
   <ul><li><a href="https://samuelcodes.vercel.app" target="_blank" rel="noopener">The developer's portfolio</a></li><li><a href="https://github.com/samueldervishii/side-a" target="_blank" rel="noopener">Source code on GitHub</a></li><li><a href="https://github.com/samueldervishii/side-a/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What is new</a></li><li><a href="https://github.com/samueldervishii/side-a/issues" target="_blank" rel="noopener">Report a problem</a></li><li><a href="https://github.com/samueldervishii/side-a/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a></li></ul>
   <p id="aboutPrivacy"></p><p id="updateState" role="status"></p><div><button id="update">Check for updates</button><button id="keys">Turn on Alt+Shift+W</button><button id="aboutX">Close</button></div></div></dialog>
-<dialog id="big"><button id="bigX">Close</button><img id="bigI" alt="The picture for this win"></dialog>
+<dialog id="big"><button id="bigX">Close</button><img id="bigI" alt="The picture for this win" tabindex="-1" autofocus></dialog>
 <input id="pics" type="file" accept="image/*" multiple hidden><input id="songFile" type="file" accept="audio/*,.mp3,.m4a,.flac,.ogg,.opus,.wav" hidden><input id="json" type="file" accept=".json,application/json" hidden>
 <script type="module" src="app.js"></script>
 </body>

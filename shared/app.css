@@ -18,9 +18,10 @@ h1,h2,#brand{font-family:Unbounded,Figtree,sans-serif;line-height:1.05;margin:0}
 h1{font-size:clamp(28px,3.6vw,44px);font-weight:800}h2{font-size:20px;font-weight:600}p{margin:0}
 button,input,textarea,select{font:inherit;color:inherit}
 button{min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:99px;background:none;font-weight:600;cursor:pointer;white-space:nowrap}
-button:hover{background:var(--line)}
+/* Phones keep :hover on after a tap, so it is only for a real pointer */
+@media(hover:hover){button:hover{background:var(--line)}.main:hover{background:var(--red);border-color:var(--red)}#play:hover{background:#ee4a30}}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.main{background:var(--ink);color:var(--bg)}.main:hover{background:var(--red);border-color:var(--red)}
+.main{background:var(--ink);color:var(--bg)}
 main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);padding:clamp(16px,2.6vw,36px)}
 
 #deck{display:flex;flex-direction:column;align-items:center;justify-content:center;container-type:size;position:relative}
@@ -32,7 +33,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) min
 #sheen{pointer-events:none;background:conic-gradient(from 20deg,#fff0 0,#fff3 28deg,#fff0 60deg,#fff0 180deg,#fff2 212deg,#fff0 240deg)}
 #arm{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #play{position:absolute;left:81.5%;top:78%;width:13%;height:13%;min-height:0;padding:0;border:0;border-radius:50%;background:#e0371f;box-shadow:inset 0 -4px 0 #9d210f,0 2px 4px #0004}
-#play:hover{background:#ee4a30}#play:active{transform:translateY(2px)}#play svg{width:58%;fill:#fff;display:block;margin:auto}
+#play:active{transform:translateY(2px)}#play svg{width:58%;fill:#fff;display:block;margin:auto}
 #next{position:absolute;right:3%;bottom:2%}#mute{position:absolute;left:4%;bottom:2%}#mute,#next{font-size:13px;min-height:32px;padding:0 10px;border:0;border-radius:8px}
 #say{height:34px;padding-top:12px;font-weight:600;font-size:15px;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
@@ -71,4 +72,10 @@ body.mini{overflow:hidden;display:flex;height:100vh}.mini .main{flex:none}.mini 
 #aboutD>div{--ink:#fff6dc}#aboutD div div{display:flex;flex-wrap:wrap;gap:8px}#aboutD button{margin:0}#aboutD ul{list-style:none;margin:0;padding:0}#aboutD a{color:#f4b41a;display:inline-block;padding:8px 0}#aboutV{font:600 16px Figtree,sans-serif}#updateState:empty{display:none}
 .web #update,.web #folder,.web #float,.web #keys,.web #save,.web #load,.web #addressRow{display:none}
 .web main{padding-top:max(16px,env(safe-area-inset-top))}.web footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}
-@media(max-width:760px){.web #tools{flex-wrap:nowrap}.web #find{width:auto;flex:1}.web body{min-height:100%}}
+@media(max-width:760px){.web #tools{flex-wrap:nowrap}.web #find{width:auto;flex:1}}
+/* A panel opens with its heading or picture focused, not its first link or button: screen readers start there, and no border shows */
+dialog [autofocus]{outline:0}
+/* The page behind an open panel stays still */
+body:has(dialog[open]){overflow:hidden}
+button,a{-webkit-tap-highlight-color:transparent}
+button:active{opacity:.75}

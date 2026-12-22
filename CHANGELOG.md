@@ -4,9 +4,16 @@ What changed in each version, newest first. The format is [Keep a Changelog](htt
 
 ## [Unreleased]
 
-## [1.3.0] - 2026-12-22
+## [1.3.1] - 2026-12-22
 
 The first public version.
+
+### Fixed
+- On iPhone, a border showed around the first link or button when a panel opened
+- On phones, a button stayed lit after it was tapped
+- The page behind an open panel could scroll
+
+## 1.3.0 - 2026-12-22
 
 ### Added
 - About, with the version, links, and where your wins are kept
@@ -19,7 +26,7 @@ The first public version.
 - Other programs can no longer run their own code through Side A's copy of Electron
 - The app refuses the camera, microphone, location and notifications, and opens only its own links
 
-## [1.2.0] - 2026-12-22
+## 1.2.0 - 2026-12-22
 
 ### Added
 - **Sync now** and **Change key**
@@ -30,7 +37,7 @@ The first public version.
 ### Fixed
 - Mistyping a new key no longer breaks a working connection
 
-## [1.1.0] - 2026-12-22
+## 1.1.0 - 2026-12-22
 
 ### Added
 - Sync between the computer and the phone, through your own site
@@ -39,10 +46,10 @@ The first public version.
 ### Fixed
 - A note could be lost when switching wins right after typing it
 
-## [1.0.0] - 2026-12-22
+## 1.0.0 - 2026-12-22
 
 ### Added
 - The Ubuntu app: one record a month, wins with text, a picture or a song, kept as plain files in `Documents/Side A`
 
-[Unreleased]: https://github.com/samueldervishii/side-a/compare/v1.3.0...HEAD
-[1.3.0]: https://github.com/samueldervishii/side-a/releases/tag/v1.3.0
+[Unreleased]: https://github.com/samueldervishii/side-a/compare/v1.3.1...HEAD
+[1.3.1]: https://github.com/samueldervishii/side-a/releases/tag/v1.3.1
