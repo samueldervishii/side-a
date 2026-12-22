@@ -12,7 +12,7 @@ protocol.registerSchemesAsPrivileged([{ scheme: "sidea", privileges: { standard:
 const goodSong = (n) => typeof n === "string" && n.length <= 160 && path.basename(n) === n && !n.includes("\0") && n[0] !== "." && AUDIO.test(n);
 const checkId = (id) => { if (!ID.test(id)) throw new Error("that is not a win"); return id; };
 const file = (id, ext) => path.join(ROOT, checkId(id) + ext);
-async function save(to, data) { const tmp = to + ".tmp"; await fs.writeFile(tmp, data); await fs.rename(tmp, to); }   // never leaves half a file
+async function save(to, data, mode) { const tmp = to + ".tmp"; if (mode) await fs.rm(tmp, { force: true }); await fs.writeFile(tmp, data, { mode }); await fs.rename(tmp, to); }   // never leaves half a file
 const own = (n) => path.join(app.getPath("userData"), n);
 const readJson = (n) => fs.readFile(own(n), "utf8").then(JSON.parse).catch(() => null);
 const stamp = () => { const d = new Date(), p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}.${p(d.getMinutes())}.${p(d.getSeconds())}`; };
@@ -53,7 +53,7 @@ const api = {
     if (!key) throw new Error("the key is empty");
     const r = await request(u.origin, key, "POST", "/api/sync", { changes: [] }); if (!r.ok) return r;   // tried before it is saved
     const safe = safeStorage.isEncryptionAvailable();
-    await save(own("sync.json"), JSON.stringify({ address: u.origin, key: safe ? safeStorage.encryptString(key).toString("base64") : key, safe })); await fs.chmod(own("sync.json"), 0o600); return { ok: true };
+    await save(own("sync.json"), JSON.stringify({ address: u.origin, key: safe ? safeStorage.encryptString(key).toString("base64") : key, safe }), 0o600); return { ok: true };
   },
   linkClear: () => fs.rm(own("sync.json"), { force: true }),
   async ask(method, where, body) {

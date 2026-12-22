@@ -126,7 +126,12 @@ function add(text, blob, color, at, song) { return S.busy = S.busy.then(async ()
   say("Added to the record.");
 }).catch(fail("Could not keep that")); }
 $("field").value = pref.get("draft", ""); $("field").oninput = () => pref.set("draft", $("field").value);
-$("cut").onsubmit = (e) => { e.preventDefault(); const t = $("field").value; if (!t.trim()) return $("field").focus(); $("field").value = ""; pref.set("draft", ""); add(t); };
+$("cut").onsubmit = (e) => { e.preventDefault(); const t = $("field").value; if (!t.trim()) return $("field").focus(); $("field").value = ""; pref.set("draft", ""); if (!desktop) document.activeElement.blur(); add(t); };
+// On a phone: Cancel, or a tap on an empty part of the page, puts the keyboard away. What was typed stays.
+$("cancel").onclick = () => document.activeElement.blur();
+if (!desktop) { let from = null; const typing = () => document.activeElement?.matches("textarea,input");
+  addEventListener("pointerdown", (e) => { from = typing() && !e.target.closest("textarea,input,select,button,a,label,canvas,dialog") ? e : null; });
+  addEventListener("pointerup", (e) => { if (from && Math.hypot(e.clientX - from.clientX, e.clientY - from.clientY) < 10) document.activeElement.blur(); from = null; }); }
 $("field").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("cut").requestSubmit(); } };
 // A song goes on the win that is open; with none open it makes a new win.
 async function addSong(file) {

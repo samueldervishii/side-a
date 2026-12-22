@@ -79,3 +79,7 @@ dialog [autofocus]{outline:0}
 body:has(dialog[open]){overflow:hidden}
 button,a{-webkit-tap-highlight-color:transparent}
 button:active{opacity:.75}
+/* The phone page ends at the dark bar: it does not bounce past it, and anything the phone shows below is the same colour */
+@media(max-width:760px){html:has(.web){background:var(--crate);overscroll-behavior-y:none}.web{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}.web main{flex:1 0 auto}}
+/* Cancel shows on a phone while writing */
+#cancel{display:none}@media(hover:none){.web #cut:focus-within #cancel{display:block}.web #cut div button{padding:0 14px}}
