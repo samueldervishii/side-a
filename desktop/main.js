@@ -18,9 +18,15 @@ const stamp = () => { const d = new Date(), p = (n) => String(n).padStart(2, "0"
 async function setUpFolder() {
   const home = path.join(app.getPath("home"), "Documents"), xdg = app.getPath("documents"), docs = xdg === app.getPath("home") ? home : xdg;
   ROOT = path.join(existsSync(path.join(home, "Side A")) ? home : docs, "Side A");   // where the earlier version kept them
-  if (!existsSync(ROOT) && existsSync(path.join(home, "Fitore"))) await fs.rename(path.join(home, "Fitore"), ROOT);
   SONGS = path.join(ROOT, "Songs");
   await fs.mkdir(SONGS, { recursive: true });
+}
+
+async function request(address, key, method, where, body) {
+  const bytes = body instanceof Uint8Array;
+  const r = await net.fetch(address + where, { method, headers: { authorization: "Bearer " + key, ...(body ? { "content-type": bytes ? "application/octet-stream" : "application/json" } : {}) }, body: body ? (bytes ? body : JSON.stringify(body)) : undefined, signal: AbortSignal.timeout(30000), redirect: "error" });
+  if (r.ok) return { ok: true, ...((r.headers.get("content-type") || "").startsWith("image/") ? { bytes: new Uint8Array(await r.arrayBuffer()), type: r.headers.get("content-type") } : { json: await r.json() }) };
+  return { ok: false, code: r.status, message: (await r.json().catch(() => null))?.error || `the server answered ${r.status}` };
 }
 
 const api = {
@@ -43,17 +49,16 @@ const api = {
   async linkSet(address, key) {
     const u = new URL(address); if (u.protocol !== "https:" && u.hostname !== "127.0.0.1") throw new Error("the address must start with https://");
     if (!key) throw new Error("the key is empty");
+    const r = await request(u.origin, key, "POST", "/api/sync", { changes: [] }); if (!r.ok) return r;   // tried before it is saved
     const safe = safeStorage.isEncryptionAvailable();
-    await save(own("sync.json"), JSON.stringify({ address: u.origin, key: safe ? safeStorage.encryptString(key).toString("base64") : key, safe })); await fs.chmod(own("sync.json"), 0o600);
+    await save(own("sync.json"), JSON.stringify({ address: u.origin, key: safe ? safeStorage.encryptString(key).toString("base64") : key, safe })); await fs.chmod(own("sync.json"), 0o600); return { ok: true };
   },
   linkClear: () => fs.rm(own("sync.json"), { force: true }),
   async ask(method, where, body) {
     const l = await readJson("sync.json"); if (!l?.key) throw new Error("sync is off");
     if (!/^\/api\/(sync|picture\?id=[a-z0-9-]{6,60})$/.test(where)) throw new Error("not allowed");
-    const key = l.safe ? safeStorage.decryptString(Buffer.from(l.key, "base64")) : l.key, bytes = body instanceof Uint8Array;
-    const r = await net.fetch(l.address + where, { method, headers: { authorization: "Bearer " + key, ...(body ? { "content-type": bytes ? "application/octet-stream" : "application/json" } : {}) }, body: body ? (bytes ? body : JSON.stringify(body)) : undefined, signal: AbortSignal.timeout(30000), redirect: "error" });
-    if (r.ok) return { ok: true, ...((r.headers.get("content-type") || "").startsWith("image/") ? { bytes: new Uint8Array(await r.arrayBuffer()), type: r.headers.get("content-type") } : { json: await r.json() }) };
-    return { ok: false, code: r.status, message: (await r.json().catch(() => null))?.error || `the server answered ${r.status}` };
+    const key = l.safe ? safeStorage.decryptString(Buffer.from(l.key, "base64")) : l.key;
+    return request(l.address, key, method, where, body);
   },
   songs: async () => (await fs.readdir(SONGS, { withFileTypes: true })).filter((f) => f.isFile() && goodSong(f.name)).map((f) => f.name).sort((a, b) => a.localeCompare(b)),
   song: async (n) => goodSong(n) && existsSync(path.join(SONGS, n)) ? fs.readFile(path.join(SONGS, n)) : null,

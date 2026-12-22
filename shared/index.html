@@ -48,7 +48,7 @@
         <select id="song" aria-label="Song for this win"></select><small id="songNote" hidden></small>
       </div>
     </article>
-    <div id="blank" hidden><h2>No wins this month yet</h2><p>Add something good that happened, as text, a screenshot or a song. Each one becomes a coloured ring on the record, and pressing play goes back through them.</p></div>
+    <div id="blank" hidden><h2>No wins this month yet</h2><p>Add something good that happened, in words or as a picture. Each one becomes a coloured ring on the record, and pressing play goes back through them.</p></div>
     <ol id="tracks"></ol>
   </section>
 </main>
@@ -65,10 +65,15 @@
   </div>
 </footer>
 <div id="toast" hidden><span id="toastT"></span><button id="undo">Undo</button></div>
-<dialog id="syncD"><form id="syncForm"><h2>Sync</h2><p>Keeps your phone and computer the same.</p>
-  <label id="addressRow">Address of your Side A site<input id="syncAddress" type="url" placeholder="https://" autocomplete="off"></label>
-  <label>Sync key<input id="syncKey" type="password" autocomplete="off" required></label>
-  <p id="syncState" role="status"></p><div><button class="main">Connect</button><button type="button" id="syncOff" hidden>Turn off</button><button type="button" id="syncX">Close</button></div></form></dialog>
+<dialog id="syncD">
+  <div id="syncOn"><h2>Sync is on</h2><p>This device is connected and syncs by itself. Nothing to do here.</p><p id="syncLast" role="status"></p>
+    <div><button class="main" id="syncNow">Sync now</button><button id="syncDone">Close</button></div>
+    <div><button class="quiet" id="syncChange">Change key</button><button class="quiet" id="syncOff">Turn off sync</button></div></div>
+  <form id="syncForm" hidden><h2>Connect sync</h2><p>Keeps your phone and computer the same. You enter this once on each device.</p>
+    <label id="addressRow">Address of your Side A site<input id="syncAddress" type="url" placeholder="https://" autocomplete="off"></label>
+    <label>Sync key<input id="syncKey" type="password" autocomplete="off" required></label>
+    <p id="syncState" role="status"></p><div><button class="main">Connect</button><button type="button" id="syncX">Close</button></div></form>
+</dialog>
 <dialog id="big"><button id="bigX">Close</button><img id="bigI" alt="The picture for this win"></dialog>
 <input id="pics" type="file" accept="image/*" multiple hidden><input id="songFile" type="file" accept="audio/*,.mp3,.m4a,.flac,.ogg,.opus,.wav" hidden><input id="json" type="file" accept=".json,application/json" hidden>
 <script type="module" src="app.js"></script>

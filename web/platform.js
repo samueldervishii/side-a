@@ -15,10 +15,10 @@ export const store = {
   loadNotes: () => tx("notes", "readonly", (s) => s.get("sync")), saveNotes: (n) => tx("notes", "readwrite", (s) => s.put(n, "sync")),
 };
 const key = () => { try { return localStorage.getItem("side-a:key"); } catch { return null; } };
-export const link = { get: async () => ({}), async set(_, k) { if (!k) throw new Error("the key is empty"); localStorage.setItem("side-a:key", k); }, async clear() { localStorage.removeItem("side-a:key"); }, on: async () => !!key() };
-export async function ask(method, path, body) {
+export const link = { get: async () => ({}), async set(_, k) { if (!k) throw new Error("the key is empty"); await ask("POST", "/api/sync", { changes: [] }, k); localStorage.setItem("side-a:key", k); }, async clear() { localStorage.removeItem("side-a:key"); }, on: async () => !!key() };
+export async function ask(method, path, body, k = key()) {
   const blob = body instanceof Blob;
-  const r = await fetch(path, { method, cache: "no-store", headers: { authorization: "Bearer " + key(), ...(body ? { "content-type": blob ? "application/octet-stream" : "application/json" } : {}) }, body: body && (blob ? body : JSON.stringify(body)), signal: AbortSignal.timeout(30000) });
+  const r = await fetch(path, { method, cache: "no-store", headers: { authorization: "Bearer " + k, ...(body ? { "content-type": blob ? "application/octet-stream" : "application/json" } : {}) }, body: body && (blob ? body : JSON.stringify(body)), signal: AbortSignal.timeout(30000) });
   if (!r.ok) throw Object.assign(new Error((await r.json().catch(() => null))?.error || `the server answered ${r.status}`), { code: r.status });
   return (r.headers.get("content-type") || "").startsWith("image/") ? r.blob() : r.json();
 }

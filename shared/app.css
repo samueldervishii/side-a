@@ -66,7 +66,7 @@ body.mini{overflow:hidden;display:flex;height:100vh}.mini .main{flex:none}.mini 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .mini #field{overflow:hidden}.mini #play{top:74%}.mini #next,.mini #mute{bottom:0}
 
-#syncForm{display:grid;gap:12px;width:min(400px,80vw);padding:8px;--card:#ffffff1c;--line:#ffffff40;--ink:#fff6dc}#syncForm label{display:grid;gap:6px;font-weight:600}#syncForm input{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}#syncForm div{display:flex;flex-wrap:wrap;gap:8px}#syncForm button{margin:0}#syncForm .main{background:#fff6dc;color:#1d1a16;border-color:#fff6dc}#syncState:empty{display:none}
+#syncD>*{display:grid;gap:12px;width:min(400px,80vw);padding:8px;--card:#ffffff1c;--line:#ffffff40;--ink:#fff6dc}#syncD>* label{display:grid;gap:6px;font-weight:600}#syncD>* input{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}#syncD>* div{display:flex;flex-wrap:wrap;gap:8px}#syncD>* button{margin:0}#syncD>* .main{background:#fff6dc;color:#1d1a16;border-color:#fff6dc}#syncState:empty,#syncLast:empty{display:none}#syncD .quiet{border:0;padding:0 8px;font-weight:400;text-decoration:underline;text-underline-offset:3px}
 #songNote{color:var(--soft)}
 .web #folder,.web #float,.web #keys,.web #save,.web #load,.web #addressRow{display:none}
 .web main{padding-top:max(16px,env(safe-area-inset-top))}.web footer{padding-bottom:max(12px,env(safe-area-inset-bottom))}

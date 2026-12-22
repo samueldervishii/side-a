@@ -1,15 +1,46 @@
 # Side A
 
-A record of the good moments. One win is one groove, one month is one record. Text, a picture, and on the computer a song.
+A journal for the good moments, shaped like a record player. Every win cuts one groove, every month is a new record, and pressing play goes back through them.
+
+![Side A on Ubuntu](docs/side-a.png)
+
+- A win is a line of text, a picture, or both. On the computer it can also have a song
+- Each picture gives its groove its own colour, so no two months look alike
+- Wins without a song get a small tune made from their words
+- On the computer everything is plain files in `Documents/Side A`. No account, and it works offline
+
+## Install on Ubuntu
+
+Download the `.deb` from the [Releases page](../../releases), then:
+
+```
+sudo apt install ./side-a_*_amd64.deb
+```
+
+It needs a 64-bit Intel or AMD computer. There are no automatic updates: install a newer `.deb` over the old one and your wins stay. `sudo apt remove side-a` removes the app and leaves your wins.
+
+## Use it on a phone too (optional)
+
+There is no shared server. To sync, you run your own copy of the small site in this repository, on free plans:
+
+1. Fork this repository and import the fork on [Vercel](https://vercel.com/new)
+2. Add two environment variables there:
+   - `MONGODB_URI`: the connection string of a [MongoDB Atlas](https://www.mongodb.com/atlas) cluster. Give its user access to the `side_a` database only, and allow connections from anywhere, since Vercel's addresses change
+   - `SIDE_A_KEY`: a long random key, from `openssl rand -hex 24`
+3. On the computer, press **Sync** and enter the site's address and the key
+4. On the phone, open the site, add it to the home screen, open it from there, press **Sync** and enter the key
+
+Anyone with the key can read and change your wins, so keep it private. Text and pictures are stored in your own database and are not end-to-end encrypted. Songs are never uploaded.
+
+If a win is changed in two places, the latest change is kept. With sync on, delete wins in the app and not in the folder, or they come back.
+
+## The code
 
 - `shared/` the app itself, the same on both, with the sync engine in `sync.js`
-- `desktop/` the Ubuntu app (Electron): files in `Documents/Side A`. `npm run deb` builds the .deb
-- `web/` the phone app: works offline, kept in the browser's database
-- `api/` the sync API on Vercel, with MongoDB. Songs are never uploaded
+- `desktop/` the Electron part, and `build.sh`, which makes the `.deb`
+- `web/` the phone part
+- `api/` the sync API
 
-## Set up
-Vercel environment variables: `MONGODB_URI` (the Atlas connection string) and `SIDE_A_KEY` (`openssl rand -hex 24`, typed once on each device). Optional: `MONGODB_DB`, `side_a` if left out.
+Run the site here with `npm run build && MONGODB_URI=... SIDE_A_KEY=... node test/server.mjs`. Changes are in [CHANGELOG.md](CHANGELOG.md).
 
-For each win the latest change is kept. A deleted win leaves only its id behind, so it does not come back from another device.
-
-Try it here: `npm run build && MONGODB_URI=... SIDE_A_KEY=... node test/server.mjs`
+To release: raise the version in `package.json`, add it to the changelog, commit, then push a tag such as `v1.2.0`. GitHub builds the `.deb` and publishes it.

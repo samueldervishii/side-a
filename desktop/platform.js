@@ -13,7 +13,7 @@ export const store = {
   addSong: (file) => side.addSong(file),
   loadNotes: () => side.loadNotes(), saveNotes: (n) => side.saveNotes(n),
 };
-export const link = { get: () => side.linkGet(), set: (a, k) => side.linkSet(a, k), clear: () => side.linkClear(), on: async () => (await side.linkGet()).on };
+export const link = { get: () => side.linkGet(), set: async (a, k) => { const r = await side.linkSet(a, k); if (!r.ok) throw Object.assign(new Error(r.message), { code: r.code }); }, clear: () => side.linkClear(), on: async () => (await side.linkGet()).on };
 export async function ask(method, path, body) {
   const r = await side.ask(method, path, body instanceof Blob ? new Uint8Array(await body.arrayBuffer()) : body);
   if (!r.ok) throw Object.assign(new Error(r.message), { code: r.code });

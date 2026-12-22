@@ -1,0 +1,30 @@
+# Pushing a tag such as v1.2.0 builds the .deb and puts it on the Releases page, with that version's part of CHANGELOG.md.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  deb:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Check that the tag and package.json agree
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - name: Build
+        run: desktop/build.sh
+      - name: Check that it installs
+        run: sudo apt-get update && sudo apt-get install -y ./desktop/side-a_*_amd64.deb
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          awk -v v="$v" '/^## /{on=($2==v);next} on' CHANGELOG.md > notes.md
+          test -s notes.md
+          cd desktop && sha256sum side-a_*_amd64.deb > SHA256SUMS && cd ..
+          gh release create "$GITHUB_REF_NAME" desktop/side-a_*_amd64.deb desktop/SHA256SUMS --title "Side A $v" --notes-file notes.md
