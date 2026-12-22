@@ -1,0 +1,10 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      tools: { patterns: ["eslint", "@eslint/*", "globals", "@electron/fuses"] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }

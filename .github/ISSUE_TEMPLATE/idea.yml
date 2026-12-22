@@ -1,0 +1,7 @@
+name: An idea
+description: Something Side A could do
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes: { label: "What would you like, and when would you use it?" }
+    validations: { required: true }

@@ -1,16 +1,48 @@
 # Changelog
 
-## 1.2.0 - 2026-12-22
+What changed in each version, newest first. The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [semantic versioning](https://semver.org).
 
-- The Sync button now shows whether sync is on and when it last ran, instead of asking for the key again
-- Added **Sync now** and **Change key**. A new key is tried before it is saved, so a typing mistake never breaks a working connection
+## [Unreleased]
 
-## 1.1.0 - 2026-12-22
+## [1.3.0] - 2026-12-22
 
+The first public version.
+
+### Added
+- About, with the version, links, and where your wins are kept
+- **Check for updates**, which asks GitHub only when you press it
+
+### Changed
+- The Alt+Shift+W switch moved into About, which leaves more room for your months
+
+### Security
+- Other programs can no longer run their own code through Side A's copy of Electron
+- The app refuses the camera, microphone, location and notifications, and opens only its own links
+
+## [1.2.0] - 2026-12-22
+
+### Added
+- **Sync now** and **Change key**
+
+### Changed
+- The Sync button shows whether sync is on and when it last ran, instead of asking for the key again
+
+### Fixed
+- Mistyping a new key no longer breaks a working connection
+
+## [1.1.0] - 2026-12-22
+
+### Added
 - Sync between the computer and the phone, through your own site
 - The phone app: opens from the home screen and works offline
-- Fixed a note being lost when switching wins right after typing it
 
-## 1.0.0 - 2026-12-22
+### Fixed
+- A note could be lost when switching wins right after typing it
 
-- The first Ubuntu app: one record a month, wins with text, a picture or a song, kept as plain files in `Documents/Side A`
+## [1.0.0] - 2026-12-22
+
+### Added
+- The Ubuntu app: one record a month, wins with text, a picture or a song, kept as plain files in `Documents/Side A`
+
+[Unreleased]: https://github.com/samueldervishii/side-a/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/samueldervishii/side-a/releases/tag/v1.3.0

@@ -58,9 +58,9 @@
   <div id="tools">
     <input id="find" type="search" placeholder="Search all wins" aria-label="Search all wins">
     <button id="sync">Sync</button>
+    <button id="about">About</button>
     <button id="folder">Open folder</button>
     <button id="float">Float on top</button>
-    <button id="keys">Turn on Alt+Shift+W</button>
     <button id="save">Back up</button><button id="load">Restore</button>
   </div>
 </footer>
@@ -74,6 +74,9 @@
     <label>Sync key<input id="syncKey" type="password" autocomplete="off" required></label>
     <p id="syncState" role="status"></p><div><button class="main">Connect</button><button type="button" id="syncX">Close</button></div></form>
 </dialog>
+<dialog id="aboutD"><div><h2>Side A <span id="aboutV"></span></h2><p>A record of the good moments. Every win cuts one groove, every month is a new record.</p>
+  <ul><li><a href="https://samuelcodes.vercel.app" target="_blank" rel="noopener">The developer's portfolio</a></li><li><a href="https://github.com/samueldervishii/side-a" target="_blank" rel="noopener">Source code on GitHub</a></li><li><a href="https://github.com/samueldervishii/side-a/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What is new</a></li><li><a href="https://github.com/samueldervishii/side-a/issues" target="_blank" rel="noopener">Report a problem</a></li><li><a href="https://github.com/samueldervishii/side-a/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a></li></ul>
+  <p id="aboutPrivacy"></p><p id="updateState" role="status"></p><div><button id="update">Check for updates</button><button id="keys">Turn on Alt+Shift+W</button><button id="aboutX">Close</button></div></div></dialog>
 <dialog id="big"><button id="bigX">Close</button><img id="bigI" alt="The picture for this win"></dialog>
 <input id="pics" type="file" accept="image/*" multiple hidden><input id="songFile" type="file" accept="audio/*,.mp3,.m4a,.flac,.ogg,.opus,.wav" hidden><input id="json" type="file" accept=".json,application/json" hidden>
 <script type="module" src="app.js"></script>

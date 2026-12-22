@@ -1,16 +1,31 @@
 {
   "name": "side-a",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node build.mjs web",
-    "deb": "desktop/build.sh"
+    "deb": "desktop/build.sh",
+    "lint": "eslint .",
+    "test": "node --test test/*.test.mjs"
   },
   "engines": {
     "node": "24.x"
   },
   "dependencies": {
     "mongodb": "^8.0.0"
-  }
+  },
+  "devDependencies": {
+    "@electron/fuses": "^2.1.3",
+    "@eslint/js": "^10.0.1",
+    "electron": "^45.8.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/samueldervishii/side-a.git"
+  },
+  "description": "A record of the good moments"
 }

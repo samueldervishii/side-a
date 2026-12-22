@@ -1,0 +1,15 @@
+name: Something is wrong
+description: Tell us what happened
+labels: [bug]
+body:
+  - type: markdown
+    attributes: { value: "Never paste your sync key or database address. For a security problem, see SECURITY.md instead." }
+  - type: textarea
+    attributes: { label: "What did you do, and what happened?" }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Version, description: "In the app, under About" }
+    validations: { required: true }
+  - type: dropdown
+    attributes: { label: Where, options: [Ubuntu app, iPhone, Android, Browser on a computer] }
+    validations: { required: true }

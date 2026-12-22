@@ -1,6 +1,8 @@
 // Side A: the window, and the only code that touches the disk. Everything lives in <Documents>/Side A.
-const { app, BrowserWindow, Menu, ipcMain, protocol, net, dialog, shell, globalShortcut, screen, safeStorage } = require("electron");
+const { app, BrowserWindow, Menu, ipcMain, protocol, net, dialog, shell, globalShortcut, screen, safeStorage, session } = require("electron");
 const path = require("path"), fs = require("fs/promises"), { existsSync } = require("fs"), { pathToFileURL } = require("url");
+// The only places a link in the app may open, in the person's own browser.
+const REPO = "samueldervishii/side-a", LINKS = [`https://github.com/${REPO}`, "https://samuelcodes.vercel.app"];
 const UI = path.join(__dirname, "ui"), AUDIO = /\.(mp3|m4a|aac|ogg|oga|opus|flac|wav|webm)$/i, ID = /^[a-z0-9-]{6,60}$/;
 let win, ROOT, SONGS;
 
@@ -97,6 +99,18 @@ const api = {
     win.setBounds(on ? { x: a.x + a.width - w - 24, y: a.y + a.height - h - 24, width: w, height: h }
       : { x: a.x + Math.round((a.width - w) / 2), y: a.y + Math.round((a.height - h) / 2), width: w, height: h });
   },
+  // Asked only when the person presses the button. Nothing is downloaded or installed.
+  async checkUpdate() {
+    const r = await net.fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { accept: "application/vnd.github+json" }, signal: AbortSignal.timeout(15000), credentials: "omit" });
+    if (r.status === 404) return "No versions are published yet.";
+    if (!r.ok) throw new Error(`GitHub answered ${r.status}`);
+    const latest = /^v?(\d+)\.(\d+)\.(\d+)$/.exec((await r.json()).tag_name)?.slice(1).map(Number), mine = app.getVersion().split(".").map(Number);
+    if (!latest) throw new Error("the answer was not a version");
+    const newer = latest.map((n, i) => n - mine[i]).find((d) => d) > 0;
+    if (!newer) return "You have the latest version.";
+    await shell.openExternal(`https://github.com/${REPO}/releases/latest`);
+    return `Version ${latest.join(".")} is out. Its page is open in your browser.`;
+  },
   shortcut(on) { globalShortcut.unregisterAll(); return on ? globalShortcut.register("Alt+Shift+W", write) : true; },
 };
 async function restoreFrom(dir) {
@@ -117,12 +131,14 @@ function open() {
   win.setMenuBarVisibility(false);
   win.once("ready-to-show", () => win.show());
   win.on("closed", () => { win = null; });
-  win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  win.webContents.setWindowOpenHandler(({ url }) => { if (LINKS.some((l) => url === l || url.startsWith(l + "/"))) shell.openExternal(url); return { action: "deny" }; });
   win.webContents.on("will-navigate", (e) => e.preventDefault());
   win.loadURL("sidea://ui/index.html");
 }
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(Menu.buildFromTemplate([{ label: "Side A", submenu: [{ role: "quit" }] }, { role: "editMenu" }, { label: "View", submenu: [{ role: "resetZoom" }, { role: "zoomIn" }, { role: "zoomOut" }, { role: "togglefullscreen" }, { role: "toggleDevTools" }] }]));
+  // No camera, microphone, location or notifications: the app needs none of them.
+  session.defaultSession.setPermissionRequestHandler((w, p, done) => done(false)); session.defaultSession.setPermissionCheckHandler(() => false);
   protocol.handle("sidea", (req) => { const f = path.normalize(path.join(UI, decodeURIComponent(new URL(req.url).pathname)));
     return f.startsWith(UI + path.sep) ? net.fetch(pathToFileURL(f).toString()) : new Response("", { status: 404 }); });
   try { await setUpFolder(); } catch (e) { dialog.showErrorBox("Side A cannot open its folder", `${ROOT}\n${e.message}`); return app.quit(); }

@@ -1,5 +1,7 @@
 # Side A
 
+[![CI](https://github.com/samueldervishii/side-a/actions/workflows/ci.yml/badge.svg)](https://github.com/samueldervishii/side-a/actions/workflows/ci.yml)
+
 A journal for the good moments, shaped like a record player. Every win cuts one groove, every month is a new record, and pressing play goes back through them.
 
 ![Side A on Ubuntu](docs/side-a.png)
@@ -17,7 +19,7 @@ Download the `.deb` from the [Releases page](../../releases), then:
 sudo apt install ./side-a_*_amd64.deb
 ```
 
-It needs a 64-bit Intel or AMD computer. There are no automatic updates: install a newer `.deb` over the old one and your wins stay. `sudo apt remove side-a` removes the app and leaves your wins.
+It needs a 64-bit Intel or AMD computer. To update, press **About**, **Check for updates**, and install the newer `.deb` over the old one. Your wins stay. `sudo apt remove side-a` removes the app and leaves your wins.
 
 ## Use it on a phone too (optional)
 
@@ -43,4 +45,8 @@ If a win is changed in two places, the latest change is kept. With sync on, dele
 
 Run the site here with `npm run build && MONGODB_URI=... SIDE_A_KEY=... node test/server.mjs`. Changes are in [CHANGELOG.md](CHANGELOG.md).
 
-To release: raise the version in `package.json`, add it to the changelog, push, then open Actions, Release, **Run workflow**. GitHub builds the `.deb`, tags the version and publishes it.
+How to help and how releases are made: [CONTRIBUTING.md](CONTRIBUTING.md). How your wins are protected, and how to report a problem privately: [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE). The fonts, Figtree and Unbounded, are under the SIL Open Font License.

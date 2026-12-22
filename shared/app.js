@@ -4,6 +4,7 @@ import { clean, isSong, songTitle } from "./win.js";
 import { readPicture } from "./picture.js";
 import { sync, emptyNotes } from "./sync.js";
 import { store, ask, link, desktop } from "./platform.js";
+import { VERSION } from "./version.js";
 import * as rec from "./record.js";
 const $ = (i) => document.getElementById(i), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const pref = { get(k, d) { try { return JSON.parse(localStorage.getItem("side-a:" + k)) ?? d; } catch { return d; } },
@@ -232,6 +233,13 @@ $("syncOff").onclick = async () => { await link.clear(); linked = false; clearTi
 for (const ev of ["focus", "online"]) addEventListener(ev, () => syncSoon(200));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) syncSoon(200); });
 
+// ---------------------------------------------------------------- about
+$("about").onclick = () => { $("aboutV").textContent = VERSION; $("updateState").textContent = "";
+  $("aboutPrivacy").textContent = (desktop ? "Your wins are plain files in Documents/Side A on this computer." : "Your wins are kept in this browser on your phone.") + (linked ? " Text and pictures also sync through your own site." : " Nothing is sent anywhere unless you turn on Sync.");
+  $("aboutD").showModal(); };
+$("aboutX").onclick = () => $("aboutD").close();
+$("update").onclick = async () => { $("updateState").textContent = "Checking\u2026"; $("updateState").textContent = await desktop.checkUpdate().catch((e) => "Could not check: " + e.message); };
+
 // ---------------------------------------------------------------- the desktop
 document.body.classList.add(desktop ? "desktop" : "web");
 $("folder").onclick = () => desktop.openFolder().catch(fail("Could not open the folder"));
@@ -243,7 +251,7 @@ async function float(on) {
 $("float").onclick = () => float(!pref.get("float", false)).catch(fail("Could not change the window"));
 async function shortcut(on) {
   const ok = await desktop.shortcut(on); pref.set("keys", on && ok); $("keys").textContent = on && ok ? "Turn off Alt+Shift+W" : "Turn on Alt+Shift+W";
-  if (!ok) say("Your desktop refused the shortcut. Bind  side-a --write  in Settings, Keyboard.", 12000);
+  if (!ok) { const t = "Your desktop refused the shortcut. Bind  side-a --write  in Settings, Keyboard."; if ($("aboutD").open) $("updateState").textContent = t; else say(t, 12000); }
 }
 $("keys").onclick = () => shortcut(!pref.get("keys", false)).catch(fail("Could not set the shortcut"));
 desktop?.onWrite(() => $("field").focus());
