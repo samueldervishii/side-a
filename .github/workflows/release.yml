@@ -32,7 +32,10 @@ jobs:
       - name: Check that it installs
         run: sudo apt-get update && sudo apt-get install -y ./desktop/side-a_*_amd64.deb
       - name: Collect
-        run: mkdir out && cp desktop/side-a_*_amd64.deb notes.md out/ && echo "$V" > out/version && (cd out && sha256sum side-a_*_amd64.deb > SHA256SUMS)
+        # side-a_amd64.deb is the same file under a name that never changes, for the install command in the README.
+        run: |
+          mkdir out && cp "desktop/side-a_${V}_amd64.deb" notes.md out/ && cp "desktop/side-a_${V}_amd64.deb" out/side-a_amd64.deb
+          echo "$V" > out/version && cd out && sha256sum "side-a_${V}_amd64.deb" side-a_amd64.deb > SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release
@@ -56,10 +59,10 @@ jobs:
         if: ${{ !github.event.repository.private }}
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: side-a_*_amd64.deb
+          subject-path: side-a_*.deb
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           v="$(cat version)"
-          gh release create "v$v" side-a_*_amd64.deb SHA256SUMS -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Side A $v" --notes-file notes.md
+          gh release create "v$v" "side-a_${v}_amd64.deb" side-a_amd64.deb SHA256SUMS -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Side A $v" --notes-file notes.md

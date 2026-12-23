@@ -4,6 +4,16 @@ What changed in each version, newest first. The format is [Keep a Changelog](htt
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-23
+
+### Added
+- One command to install or update the Ubuntu app. It is in the README
+
+### Fixed
+- One win or picture that cannot sync no longer stops all the others. It is skipped and tried again, and the Sync button says how many are left
+- A picture that cannot be saved or sent is no longer tried every 2 minutes. It waits 5 minutes, then 30, then until the app is next started. **Sync now** tries it straight away
+- Changing the sync key no longer forgets pictures that are still to come
+
 ## [1.3.2] - 2026-12-22
 
 The first public version.
@@ -63,5 +73,6 @@ The first public version.
 ### Added
 - The Ubuntu app: one record a month, wins with text, a picture or a song, kept as plain files in `Documents/Side A`
 
-[Unreleased]: https://github.com/samueldervishii/side-a/compare/v1.3.2...HEAD
+[Unreleased]: https://github.com/samueldervishii/side-a/compare/v1.3.3...HEAD
+[1.3.3]: https://github.com/samueldervishii/side-a/releases/tag/v1.3.3
 [1.3.2]: https://github.com/samueldervishii/side-a/releases/tag/v1.3.2

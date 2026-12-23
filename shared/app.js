@@ -204,20 +204,22 @@ $("json").onchange = async () => { try {
 } catch (e) { fail("Could not restore")(e); } };
 
 // ---------------------------------------------------------------- keeping the phone and the computer the same
-let notes = emptyNotes(), syncT, syncing = false, again = false, linked = false, redraw = false;
+const started = Date.now();
+let notes = emptyNotes(), syncT, syncing = false, again = false, linked = false, redraw = false, byHand = false;
 const keepNotes = () => S.store.saveNotes(notes);
 const status = (t) => { $("sync").textContent = t; };
 function syncSoon(ms = 1200) { if (!linked) return; clearTimeout(syncT); syncT = setTimeout(runSync, ms); }
 // Changes from the other device are on disk at once; the page is redrawn when nothing is playing or being cut.
 function refresh() { if (S.cutting || S.playing) { redraw = true; return; } redraw = false; S.wins.sort(byAt); render(); const w = cur(); if (!w) hideNow(); else if (!editing()) showNow(w).then(() => say("", 1)); }
-async function runSync() {
-  if (!linked) return; if (syncing) { again = true; return; }
-  syncing = true; status("Syncing\u2026"); clearTimeout(syncT); let next = 120000;
+async function runSync(pressed) {
+  if (!linked) return; if (pressed) byHand = true; if (syncing) { again = true; return; }   // pressed during a run: the next one is the one by hand
+  const force = byHand; byHand = false; syncing = true; status("Syncing\u2026"); clearTimeout(syncT); let next = 120000;
   try {
-    const touched = await sync({ wins: () => S.wins, notes, store: S.store, ask, keepNotes,
+    const { touched, skipped } = await sync({ wins: () => S.wins, notes, store: S.store, ask, keepNotes, started, force,
       changed: { add: (w) => { S.wins.push(w); S.wins.sort(byAt); }, remove: (w) => { S.wins = S.wins.filter((x) => x !== w); urls.delete(w.id); } } });
     if (touched) refresh();
-    const t = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); badKey = false; status("Synced " + t); lastSync = "Last synced at " + t;
+    const t = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); badKey = false; status(skipped ? `${skipped} not synced` : "Synced " + t);
+    lastSync = `Last synced at ${t}.` + (skipped ? ` ${skipped === 1 ? "1 win" : skipped + " wins"} did not fully sync. It tries again by itself.` : "");
   } catch (e) { console.warn(e); badKey = e.code === 401; status(badKey ? "Sync: wrong key" : e.code ? "Sync problem" : "Offline"); lastSync = e.code ? "Could not sync: " + e.message : "No connection right now. It tries again by itself."; next = e.code === 401 ? 0 : 30000; await keepNotes().catch(() => {}); }
   syncing = false; $("syncLast").textContent = lastSync; if (again) { again = false; syncSoon(300); } else if (next) syncT = setTimeout(runSync, next);
 }
@@ -227,13 +229,13 @@ function showSync(form) { $("syncOn").hidden = form; $("syncForm").hidden = !for
 async function openForm() { $("syncAddress").value = (await link.get()).address || ""; $("syncKey").value = ""; $("syncState").textContent = badKey ? "The key on this device no longer works. Enter the new one." : ""; showSync(true); if (!$("syncD").open) $("syncD").showModal(); }
 $("sync").onclick = () => { if (!linked || badKey) return openForm().catch(fail("Could not open sync")); $("syncLast").textContent = lastSync; showSync(false); $("syncD").showModal(); };
 for (const b of ["syncX", "syncDone"]) $(b).onclick = () => $("syncD").close();
-$("syncNow").onclick = () => { $("syncLast").textContent = "Syncing\u2026"; runSync(); };
+$("syncNow").onclick = () => { $("syncLast").textContent = "Syncing\u2026"; runSync(true); };
 $("syncChange").onclick = () => openForm().catch(fail("Could not open sync"));
 // The new key is tried first and only saved if it works, so a typing mistake never breaks a working connection.
 $("syncForm").onsubmit = async (e) => { e.preventDefault(); $("syncState").textContent = "Connecting\u2026";
   try { await link.set($("syncAddress").value.trim(), $("syncKey").value.trim()); }
   catch (e) { $("syncState").textContent = e.code === 401 ? "That key is not right." : "Could not connect: " + e.message; return; }
-  $("syncKey").value = ""; notes = { ...emptyNotes(), gone: notes.gone }; linked = true; badKey = false; showSync(false); $("syncLast").textContent = "Syncing\u2026"; await runSync(); };
+  $("syncKey").value = ""; notes = { ...emptyNotes(), gone: notes.gone, nopic: notes.nopic }; linked = true; badKey = false; showSync(false); $("syncLast").textContent = "Syncing\u2026"; await runSync(); };
 $("syncOff").onclick = async () => { await link.clear(); linked = false; clearTimeout(syncT); status("Sync"); $("syncD").close(); say("Sync is off. Your wins stay on this device."); };
 for (const ev of ["focus", "online"]) addEventListener(ev, () => syncSoon(200));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) syncSoon(200); });

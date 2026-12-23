@@ -13,13 +13,25 @@ A journal for the good moments, shaped like a record player. Every win cuts one 
 
 ## Install on Ubuntu
 
-Download the `.deb` from the [Releases page](../../releases), then:
+For Ubuntu on a 64-bit Intel or AMD computer (amd64):
 
 ```
-sudo apt install ./side-a_*_amd64.deb
+curl -fL -o /tmp/side-a.deb https://github.com/samueldervishii/side-a/releases/latest/download/side-a_amd64.deb && sudo apt install /tmp/side-a.deb
 ```
 
-It needs a 64-bit Intel or AMD computer. To update, press **About**, **Check for updates**, and install the newer `.deb` over the old one. Your wins stay. `sudo apt remove side-a` removes the app and leaves your wins.
+Run the same command again to update. Your wins stay. **About**, **Check for updates** tells you when there is a newer version. `sudo apt remove side-a` removes the app and leaves your wins.
+
+You can also download the `.deb` yourself from the [Releases page](../../releases).
+
+### Check the download (optional)
+
+Releases are signed on GitHub. To check that the file was built there from this code, use the [GitHub CLI](https://cli.github.com), signed in. Run only the `curl` part of the command first, then this, then the `sudo apt install` part:
+
+```
+gh attestation verify /tmp/side-a.deb -R samueldervishii/side-a
+```
+
+Without it, run `sha256sum /tmp/side-a.deb` and compare the result with `SHA256SUMS` on the Releases page.
 
 ## Use it on a phone too (optional)
 
